@@ -26,6 +26,10 @@ $("[data-close]").forEach(b=>b.addEventListener("click",closeModal));
 function openLogoutModal(m){m.classList.add("open");m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
 function closeLogoutModals(){[logoutModal,logoutFinal].forEach(m=>{m.classList.remove("open");m.setAttribute("aria-hidden","true")});document.body.style.overflow=""}
 $("#logoutButton").onclick=()=>openLogoutModal(logoutModal);
+const flyingBot=$("#flyingBot");
+const botGreetings=["Hi Shivani! Login ho ya main page, main tere saath hoon. 🤖💗","Arre bestie, itni jaldi kya hai? Thoda smile kar de! ✨","Main chhota sa bot hoon, par meri duty hai tujhe smile karwana. ♡"];
+let botGreetingIndex=0;
+flyingBot.addEventListener("click",()=>{const open=flyingBot.classList.toggle("chat-open");flyingBot.setAttribute("aria-expanded",String(open));if(open){$("#botMessage").textContent=botGreetings[botGreetingIndex%botGreetings.length];botGreetingIndex++}});
 $("[data-logout-close]").forEach(el=>el.addEventListener("click",closeLogoutModals));
 $("#stayButton").onclick=()=>{logoutModal.classList.remove("open");logoutModal.setAttribute("aria-hidden","true");openLogoutModal(logoutFinal)};
 $("#leaveButton").onclick=()=>{closeLogoutModals();stopStory();document.body.classList.remove("bot-visible");$("#main").hidden=true;$("#gate").hidden=false;$("#gate").style.opacity="1";$("#gate").style.transform="none";$("#password").value="";$("#gateHint").textContent="The universe is still here whenever you return. ♡";window.scrollTo({top:0,behavior:"smooth"})};$("#storyOpen").onclick=()=>openModal(warning);$("#haanBatao").onclick=()=>{closeModal();openModal(story);$("#voiceStatus").textContent="🎙️ Narrator is ready when you are.";$("#sceneCaption").textContent="Every great story starts somewhere…"};
