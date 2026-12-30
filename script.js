@@ -25,18 +25,54 @@ const warning=$("#warningModal"),story=$("#storyModal"),logoutModal=$("#logoutMo
 function openModal(m){if(!m)return;m.classList.add("open");m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
 function closeModal(){[warning,story].forEach(m=>{if(m){m.classList.remove("open");m.setAttribute("aria-hidden","true")}});document.body.style.overflow="";stopStory()}
 $$("[data-close]").forEach(b=>b.addEventListener("click",closeModal));
-function setBotMood(mood){const bot=$("#flyingBot");if(!bot)return;bot.classList.remove("bot-excited","bot-watching","bot-crying");if(mood==="bot-crying"){bot.style.left="auto";bot.style.top="auto";bot.style.right="24px";bot.style.bottom="24px"}if(mood)bot.classList.add(mood)}
-function positionBotAtPassword(){const bot=$("#flyingBot"),field=$("#password");if(!bot||!field||$("#gate").hidden)return;const r=field.getBoundingClientRect();bot.style.left=Math.max(8,Math.min(window.innerWidth-82,r.right-5))+"px";bot.style.top=Math.max(8,Math.min(window.innerHeight-80,r.top-22))+"px";bot.style.right="auto";bot.style.bottom="auto"}
+function setBotMood(mood){const bot=$("#flyingBot");if(!bot)return;bot.classList.remove("bot-excited","bot-watching","bot-crying");if(mood==="bot-crying"){bot.style.left="auto";bot.style.top="auto";bot.style.right="14px";bot.style.bottom="14px"}if(mood)bot.classList.add(mood)}
+function positionBotAtPassword(){
+ const bot=$("#flyingBot"),field=$("#password"),gate=$("#gate");
+ if(!bot||!field||!gate||gate.hidden)return;
+ const r=field.getBoundingClientRect(),w=bot.offsetWidth||76,h=bot.offsetHeight||72;
+ const left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2));
+ const top=Math.max(8,Math.min(window.innerHeight-h-8,r.top-h-12));
+ bot.style.right="auto";bot.style.bottom="auto";bot.style.left=left+"px";bot.style.top=top+"px";
+ bot.classList.add("bot-flying-to-password");
+}
 const passwordField=$("#password");
-if(passwordField){passwordField.addEventListener("focus",()=>{positionBotAtPassword();setBotMood("bot-watching")});passwordField.addEventListener("input",()=>{positionBotAtPassword();setBotMood(passwordField.value.length?"bot-excited":"bot-watching")});passwordField.addEventListener("blur",()=>setBotMood(""));window.addEventListener("resize",positionBotAtPassword);window.addEventListener("orientationchange",()=>setTimeout(positionBotAtPassword,180));setTimeout(positionBotAtPassword,120)}
-function openLogoutModal(m){setBotMood("bot-crying");document.body.classList.remove("main-active");[logoutModal,logoutFinal].forEach(x=>{x.classList.remove("open");x.setAttribute("aria-hidden","true")});m.classList.add("open");m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
-function closeLogoutModals(){[logoutModal,logoutFinal].forEach(m=>{m.classList.remove("open");m.setAttribute("aria-hidden","true")});document.body.style.overflow="";if(!$("#main").hidden){document.body.classList.add("main-active");setBotMood("")}else{setBotMood("")}}
-$("#logoutButton").addEventListener("click",()=>openLogoutModal(logoutModal));
-$$("[data-logout-close]").forEach(el=>el.addEventListener("click",closeLogoutModals));
-$("#stayButton").addEventListener("click",()=>openLogoutModal(logoutFinal));
-$("#leaveButton").addEventListener("click",()=>{closeLogoutModals();stopStory();document.body.classList.remove("main-active");$("#main").hidden=true;$("#gate").hidden=false;$("#gate").style.opacity="1";$("#gate").style.transform="none";$("#password").value="";$("#gateHint").textContent="The universe is still here whenever you return. ♡";setBotMood("");setTimeout(positionBotAtPassword,80);window.scrollTo({top:0,behavior:"smooth"})});
-$("#storyOpen").addEventListener("click",()=>openModal(warning));
-$("#haanBatao").addEventListener("click",()=>{closeModal();openModal(story);$("#voiceStatus").textContent="🎙️ Narrator is ready when you are.";$("#sceneCaption").textContent="Every great story starts somewhere…"});
+if(passwordField){
+ const watch=()=>{positionBotAtPassword();setBotMood(passwordField.value.length?"bot-excited":"bot-watching")};
+ passwordField.addEventListener("focus",watch);
+ passwordField.addEventListener("input",watch);
+ passwordField.addEventListener("blur",()=>setBotMood(""));
+ window.addEventListener("resize",positionBotAtPassword);
+ window.addEventListener("orientationchange",()=>setTimeout(positionBotAtPassword,220));
+ requestAnimationFrame(()=>requestAnimationFrame(positionBotAtPassword));
+ setTimeout(positionBotAtPassword,350);
+}
+function openLogoutModal(m){
+ if(!m)return;
+ setBotMood("bot-crying");
+ document.body.classList.remove("main-active");
+ [logoutModal,logoutFinal].forEach(x=>{x.classList.remove("open");x.setAttribute("aria-hidden","true")});
+ m.classList.add("open");m.setAttribute("aria-hidden","false");
+ document.body.style.overflow="hidden";
+}
+function closeLogoutModals(){
+ [logoutModal,logoutFinal].forEach(m=>{m.classList.remove("open");m.setAttribute("aria-hidden","true")});
+ document.body.style.overflow="";
+ if(!$("#main").hidden)document.body.classList.add("main-active");
+ setBotMood("");
+}
+const logoutButton=$("#logoutButton"),stayButton=$("#stayButton"),leaveButton=$("#leaveButton");
+if(logoutButton)logoutButton.onclick=e=>{e.preventDefault();openLogoutModal(logoutModal)};
+$("[data-logout-close]").forEach(el=>{el.onclick=e=>{e.preventDefault();closeLogoutModals()}});
+if(stayButton)stayButton.onclick=e=>{e.preventDefault();openLogoutModal(logoutFinal)};
+if(leaveButton)leaveButton.onclick=e=>{
+ e.preventDefault();closeLogoutModals();stopStory();document.body.classList.remove("main-active");
+ $("#main").hidden=true;$("#gate").hidden=false;$("#gate").style.opacity="1";$("#gate").style.transform="none";
+ $("#password").value="";$("#gateHint").textContent="The universe is still here whenever you return. ♡";
+ setBotMood("");requestAnimationFrame(()=>positionBotAtPassword());window.scrollTo({top:0,behavior:"smooth"});
+};
+const storyOpenButton=$("#storyOpen"),haanButton=$("#haanBatao");
+if(storyOpenButton)storyOpenButton.onclick=()=>openModal(warning);
+if(haanButton)haanButton.onclick=()=>{closeModal();openModal(story);$("#voiceStatus").textContent="🎙️ Narrator is ready when you are.";"#sceneCaption"&&($("#sceneCaption").textContent="Every great story starts somewhere…")};
 // Reliable Web Speech setup: wait for voices, resume a suspended engine, and recover from silent utterances.
 let voices=[];
 const hasSpeech=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
