@@ -72,7 +72,7 @@ if(leaveButton)leaveButton.onclick=e=>{
 };
 const storyOpenButton=$("#storyOpen"),haanButton=$("#haanBatao");
 if(storyOpenButton)storyOpenButton.onclick=()=>openModal(warning);
-if(haanButton)haanButton.onclick=()=>{closeModal();openModal(story);$("#voiceStatus").textContent="🎙️ Narrator is ready when you are.";"#sceneCaption"&&($("#sceneCaption").textContent="Every great story starts somewhere…")};
+if(haanButton)haanButton.onclick=()=>{closeModal();openModal(story);$("#voiceStatus").textContent="🎙️ Narrator is ready when you are.";$("#sceneCaption").textContent="Every great story starts somewhere…"};
 // Reliable Web Speech setup: wait for voices, resume a suspended engine, and recover from silent utterances.
 let voices=[];
 const hasSpeech=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
