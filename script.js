@@ -1,5 +1,5 @@
 // Easy-to-edit content lives here.
-const BIRTHDAY_MESSAGE = "Happy birthday, Shivani! You're 28 now — old enough to give life advice, young enough to ignore your own advice, and talented enough to turn a normal Tuesday into a full-blown episode. Never change. 😂💗";
+const BIRTHDAY_MESSAGE = "Happy birthday, Shivani! You're 28 now — old enough to give life advice, young enough to ignore your own advice, and talented enough to turn our normal day into a full-blown episode. Never change. 😂💗";
 const STORY_SCRIPT = [
  {speaker:"narrator",scene:"intro",location:"A little office · October 2022",emotion:"warm",text:"Oct 2022 ki wo baat hai jab Shivani and Manish ka milan hua,",caption:"October 2022. Two people, one beginning…",pauseBefore:500,pauseAfter:850},
  {speaker:"narrator",scene:"intro",location:"Two very different personalities",emotion:"curious",text:"ek introvert toh ek extrovert.....dono hi opposite...kaise chalega aage ?",caption:"One introvert. One extrovert. Total opposites…",pauseBefore:450,pauseAfter:1000},
@@ -21,10 +21,58 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closePhoto();closeM
 function celebrate(){const colors=["#e8a8be","#d8b8ec","#f2d47c","#a8cdb6","#f4a18d"];for(let i=0;i<100;i++){const el=document.createElement("i");el.className="confetti-piece";el.style.left=Math.random()*100+"%";el.style.background=colors[i%colors.length];el.style.animationDelay=Math.random()*1.1+"s";el.style.transform=`rotate(${Math.random()*180}deg)`;$("#confetti").append(el);setTimeout(()=>el.remove(),5000)}}
 $("#unlockForm").addEventListener("submit",e=>{e.preventDefault();if($("#password").value.trim().toLowerCase()==="shivani"){$("#gate").classList.add("leaving");$("#gate").style.transition="opacity .7s, transform .7s";$("#gate").style.opacity="0";$("#gate").style.transform="scale(1.03)";setTimeout(()=>{$("#gate").hidden=true;$("#main").hidden=false;celebrate();startCounter()},650)}else{$("#gateHint").textContent="Oopsie! Not quite 😜 Hint: it's literally shivani.";$("#password").value="";$("#password").focus()}});
 function startCounter(){const start=new Date("2022-10-01T00:00:00");const out=$("#friendCounter");function tick(){let ms=Math.max(0,Date.now()-start);let days=Math.floor(ms/86400000),years=Math.floor(days/365.2425),months=Math.floor((days-years*365.2425)/30.4369);out.textContent=`${years} years, ${months} months & ${days} days of friendship (and counting)`}tick();setInterval(tick,60000)}
-const warning=$("#warningModal"),story=$("#storyModal");function openModal(m){m.classList.add("open");m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}function closeModal(){[warning,story].forEach(m=>{m.classList.remove("open");m.setAttribute("aria-hidden","true")});document.body.style.overflow=""}
-$$("[data-close]").forEach(b=>b.addEventListener("click",closeModal));$("#storyOpen").onclick=()=>openModal(warning);$("#haanBatao").onclick=()=>{closeModal();openModal(story);$("#voiceStatus").textContent="🎙️ Narrator is ready when you are.";$("#sceneCaption").textContent="Every great story starts somewhere…"};
-let voices=[];function loadVoices(){voices=window.speechSynthesis? speechSynthesis.getVoices():[]}if("speechSynthesis"in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-function chooseVoice(kind){let v=voices;let preferred=kind==="narrator"?v.find(x=>/en-IN|hi-IN/i.test(x.lang)&&/male|daniel|ravi|amit/i.test(x.name)):v.find(x=>/en-IN|hi-IN/i.test(x.lang)&&/female|zira|samantha|priya/i.test(x.name));return preferred||v.find(x=>/en-IN|hi-IN/i.test(x.lang))||v[0]}
-function speakLine(line){return new Promise(resolve=>{if(!("speechSynthesis"in window)){resolve();return}let u=new SpeechSynthesisUtterance(line.text);u.lang="hi-IN";u.rate=line.speaker==="narrator"?.88:1.02;u.pitch=line.speaker==="narrator"?.88:1.15;let voice=chooseVoice(line.speaker);if(voice)u.voice=voice;u.onend=resolve;u.onerror=resolve;speechSynthesis.speak(u)})}
-let playing=false;async function playStory(){if(playing)return;playing=true;$("#playStory").disabled=true;$("#voiceStatus").textContent="🎙️ The narrator is setting the scene…";for(const line of STORY_SCRIPT){if(!playing)break;setStoryScene(line);$("#voiceStatus").textContent=line.speaker==="narrator"?"🎙️ Narrator · "+line.emotion:"🗣️ Audience";await wait(line.pauseBefore||0);if(!playing)break;await speakLine(line);if(!playing)break;await wait(line.pauseAfter||500)}playing=false;$("#playStory").disabled=false;$("#voiceStatus").textContent="♡ End of this chapter. To be continued…";}function stopStory(){playing=false;if("speechSynthesis"in window)speechSynthesis.cancel();$("#playStory").disabled=false}
+const warning=$("#warningModal"),story=$("#storyModal"),logoutModal=$("#logoutModal"),logoutFinal=$("#logoutFinalModal");function openModal(m){m.classList.add("open");m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}function closeModal(){[warning,story].forEach(m=>{m.classList.remove("open");m.setAttribute("aria-hidden","true")});document.body.style.overflow=""}
+$("[data-close]").forEach(b=>b.addEventListener("click",closeModal));
+function openLogoutModal(m){m.classList.add("open");m.setAttribute("aria-hidden","false");document.body.style.overflow="hidden"}
+function closeLogoutModals(){[logoutModal,logoutFinal].forEach(m=>{m.classList.remove("open");m.setAttribute("aria-hidden","true")});document.body.style.overflow=""}
+$("#logoutButton").onclick=()=>openLogoutModal(logoutModal);
+$("[data-logout-close]").forEach(el=>el.addEventListener("click",closeLogoutModals));
+$("#stayButton").onclick=()=>{logoutModal.classList.remove("open");logoutModal.setAttribute("aria-hidden","true");openLogoutModal(logoutFinal)};
+$("#leaveButton").onclick=()=>{closeLogoutModals();stopStory();$("#main").hidden=true;$("#gate").hidden=false;$("#gate").style.opacity="1";$("#gate").style.transform="none";$("#password").value="";$("#gateHint").textContent="The universe is still here whenever you return. ♡";window.scrollTo({top:0,behavior:"smooth"})};$("#storyOpen").onclick=()=>openModal(warning);$("#haanBatao").onclick=()=>{closeModal();openModal(story);$("#voiceStatus").textContent="🎙️ Narrator is ready when you are.";$("#sceneCaption").textContent="Every great story starts somewhere…"};
+// Reliable Web Speech setup: wait for voices, resume a suspended engine, and recover from silent utterances.
+let voices=[];
+const hasSpeech=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
+function loadVoices(){voices=hasSpeech?speechSynthesis.getVoices():[];return voices}
+function waitForVoices(){return new Promise(resolve=>{if(!hasSpeech)return resolve([]);let list=loadVoices();if(list.length)return resolve(list);let done=false;const finish=()=>{if(done)return;done=true;resolve(loadVoices())};speechSynthesis.addEventListener("voiceschanged",finish,{once:true});setTimeout(finish,1400)})}
+function chooseVoice(){const v=voices;return v.find(x=>/^hi-IN$/i.test(x.lang))||v.find(x=>/^en-IN$/i.test(x.lang))||v.find(x=>/^hi/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||v[0]||null}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+function setStoryScene(line){const stage=$("#storyStage");stage.dataset.scene=line.scene;$("#sceneLocation").textContent=line.location;$("#sceneCaption").textContent=line.caption;$("#storyAudience").querySelector("b").textContent=line.text}
+let speechRun=0;
+function speakLine(line){return new Promise(resolve=>{
+ if(!hasSpeech){$("#voiceStatus").textContent="Voice playback is not supported in this browser. Captions are available.";resolve(false);return}
+ const run=++speechRun;let settled=false,watchdog;
+ const finish=ok=>{if(settled)return;settled=true;clearTimeout(watchdog);resolve(ok)};
+ try{
+  const utterance=new SpeechSynthesisUtterance(line.text),voice=chooseVoice();
+  if(voice){utterance.voice=voice;utterance.lang=voice.lang}else utterance.lang="hi-IN";
+  utterance.rate=line.speaker==="narrator"?.88:.96;utterance.pitch=line.speaker==="narrator"?.94:1.08;utterance.volume=1;
+  utterance.onstart=()=>{$("#voiceStatus").textContent=(line.speaker==="narrator"?"🎙️ Narrator":"🗣️ Audience")+" · speaking"};
+  utterance.onend=()=>finish(true);
+  utterance.onerror=e=>{if(e.error!=="canceled"&&e.error!=="interrupted")$("#voiceStatus").textContent="Voice engine issue — try Play again. Captions remain available.";finish(false)};
+  watchdog=setTimeout(()=>{if(run===speechRun){speechSynthesis.cancel();$("#voiceStatus").textContent="Voice took too long to respond. Tap Play to retry.";finish(false)}},Math.max(9000,line.text.length*180));
+  if(speechSynthesis.paused)speechSynthesis.resume();speechSynthesis.speak(utterance);
+ }catch(err){$("#voiceStatus").textContent="Voice playback could not start. Captions remain available.";finish(false)}
+})}
+let playing=false;
+async function playStory(){
+ if(playing)return;playing=true;$("#playStory").disabled=true;$("#voiceStatus").textContent="Checking your browser's voice…";
+ if(!hasSpeech){playing=false;$("#playStory").disabled=false;return}
+ await waitForVoices();try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}
+ for(const line of STORY_SCRIPT){
+  if(!playing)break;setStoryScene(line);$("#voiceStatus").textContent="A little pause…";
+  await wait(line.pauseBefore??650);if(!playing)break;
+  const ok=await speakLine(line);if(!playing)break;await wait(line.pauseAfter??900);if(!ok)await wait(500);
+ }
+ playing=false;$("#playStory").disabled=false;
+ if($("#voiceStatus").textContent.includes("issue")||$("#voiceStatus").textContent.includes("long"))return;
+ $("#voiceStatus").textContent="♡ End of this chapter. To be continued…";
+}
+function stopStory(){playing=false;speechRun++;if(hasSpeech)speechSynthesis.cancel();$("#playStory").disabled=false}
+async function testVoice(){
+ if(!hasSpeech){$("#voiceStatus").textContent="This browser does not support speech. Please open the site in Chrome.";return}
+ $("#voiceStatus").textContent="Testing voice…";await waitForVoices();
+ try{speechSynthesis.cancel();speechSynthesis.resume();const ok=await speakLine({speaker:"narrator",text:"Hello Shivani. Happy birthday. Ek chhota sa pause. Aur phir… dosti zindabad!"});$("#voiceStatus").textContent=ok?"Voice test complete. Tap Play the story.":"Voice test did not finish. Check phone media volume and browser permissions."}
+ catch(e){$("#voiceStatus").textContent="Voice test failed. Try opening in Chrome and check media volume."}
+}
+$("#testVoice").onclick=testVoice;
 $("#playStory").onclick=playStory;$("#replayStory").onclick=()=>{stopStory();setTimeout(playStory,150)};story.addEventListener("click",e=>{if(e.target.matches("[data-close]"))stopStory()});document.addEventListener("visibilitychange",()=>{if(document.hidden)stopStory()});
