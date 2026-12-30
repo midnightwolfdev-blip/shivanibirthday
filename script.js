@@ -62,7 +62,7 @@ function closeLogoutModals(){
 }
 const logoutButton=$("#logoutButton"),stayButton=$("#stayButton"),leaveButton=$("#leaveButton");
 if(logoutButton)logoutButton.onclick=e=>{e.preventDefault();openLogoutModal(logoutModal)};
-$("[data-logout-close]").forEach(el=>{el.onclick=e=>{e.preventDefault();closeLogoutModals()}});
+$( "[data-logout-close]" ).forEach(el=>{el.onclick=e=>{e.preventDefault();closeLogoutModals()}});
 if(stayButton)stayButton.onclick=e=>{e.preventDefault();openLogoutModal(logoutFinal)};
 if(leaveButton)leaveButton.onclick=e=>{
  e.preventDefault();closeLogoutModals();stopStory();document.body.classList.remove("main-active");
