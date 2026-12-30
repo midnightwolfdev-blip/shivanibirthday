@@ -27,6 +27,8 @@ test('birthday site login, bot, story and logout flows work', async ({ page }) =
   await expect(page.locator('#sceneCaption')).not.toHaveText('Every great story starts somewhere…');
   await page.waitForTimeout(800);
   await expect(page.locator('#sceneLocation')).toContainText('October 2022');
+  await page.locator('#storyModal [data-close]').click();
+  await expect(page.locator('#storyModal')).not.toHaveClass(/open/);
 
   await page.locator('#logoutButton').click();
   await expect(page.locator('#logoutModal')).toHaveClass(/open/);
