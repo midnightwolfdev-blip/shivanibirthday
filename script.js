@@ -1,5 +1,5 @@
 // Easy-to-edit content lives here.
-const BIRTHDAY_MESSAGE = "Happy birthday, Shivani! You're 28 now — old enough to give life advice, young enough to ignore your own advice, and talented enough to turn our normal day into a full-blown episode. Never change. 😂💗";
+const BIRTHDAY_MESSAGE = "Happy birthday, Shivani! You're 27 now — old enough to give life advice, young enough to ignore your own advice, and talented enough to turn our normal day into a full-blown episode. Never change. 😂💗";
 const STORY_SCRIPT = [
  {speaker:"narrator",scene:"intro",location:"A little office · October 2022",emotion:"warm",text:"Oct 2022 ki wo baat hai jab Shivani and Manish ka milan hua,",caption:"October 2022. Two people, one beginning…",pauseBefore:500,pauseAfter:850},
  {speaker:"narrator",scene:"intro",location:"Two very different personalities",emotion:"curious",text:"ek introvert toh ek extrovert.....dono hi opposite...kaise chalega aage ?",caption:"One introvert. One extrovert. Total opposites…",pauseBefore:450,pauseAfter:1000},
